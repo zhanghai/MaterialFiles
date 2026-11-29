@@ -1,0 +1,82 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to create/update the GitHub Release for (e.g. v0.1.0). Leave empty to only upload the APK as a workflow artifact.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+      with:
+        submodules: true
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v3
+    - name: Build with Gradle
+      run: ./gradlew lintVitalRelease assembleDebug
+    - name: Locate APK
+      id: apk
+      run: |
+        set -euo pipefail
+        apk="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+        if [ -z "$apk" ]; then
+          echo 'No debug APK was produced.' >&2
+          exit 1
+        fi
+        echo "path=$apk" >> "$GITHUB_OUTPUT"
+        echo "Found $apk"
+    - name: Resolve release tag
+      id: release
+      env:
+        INPUT_TAG: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+        if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+          tag="$GITHUB_REF_NAME"
+        else
+          tag="$INPUT_TAG"
+        fi
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        echo "Release tag: '${tag:-<none>}'"
+    - name: Upload workflow artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-debug.apk
+        path: ${{ steps.apk.outputs.path }}
+        retention-days: 10
+    - name: Prepare release asset
+      if: steps.release.outputs.tag != ''
+      id: asset
+      run: |
+        set -euo pipefail
+        asset="$RUNNER_TEMP/MaterialFiles-${{ steps.release.outputs.tag }}-debug.apk"
+        cp "${{ steps.apk.outputs.path }}" "$asset"
+        echo "path=$asset" >> "$GITHUB_OUTPUT"
+    - name: Create or update GitHub Release
+      if: steps.release.outputs.tag != ''
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ steps.release.outputs.tag }}
+        files: ${{ steps.asset.outputs.path }}
+        fail_on_unmatched_files: true
