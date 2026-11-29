@@ -71,6 +71,8 @@ import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isMedia
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
@@ -131,6 +133,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.media.MediaPlayerActivity
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
@@ -1219,6 +1222,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             navigateTo(file.listablePath)
             return
         }
+        if (file.mimeType.isMedia && !file.path.isArchivePath) {
+            val intent = MediaPlayerActivity.createIntent(file.path)
+            maybeAddMediaPlayerActivityExtras(intent, file)
+            startActivitySafe(intent)
+            return
+        }
         openFileWithIntent(file, false)
     }
 
@@ -1310,6 +1319,35 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             position -= start
         }
         ImageViewerActivity.putExtras(intent, paths, position)
+    }
+
+    private fun maybeAddMediaPlayerActivityExtras(intent: Intent, file: FileItem) {
+        // We need the ordered list from our adapter instead of the list from FileListLiveData.
+        val paths = mutableListOf<Path>()
+        val isVideo = mutableListOf<Boolean>()
+        for (index in 0..<adapter.itemCount) {
+            val item = adapter.getItem(index)
+            val itemPath = item.path
+            if ((item.mimeType.isMedia && !itemPath.isArchivePath) || itemPath == file.path) {
+                paths.add(itemPath)
+                isVideo.add(item.mimeType.isVideo)
+            }
+        }
+        val position = paths.indexOf(file.path)
+        if (position == -1) {
+            return
+        }
+        if (paths.size > MEDIA_PLAYER_ACTIVITY_PATH_LIST_SIZE_MAX) {
+            val start = (position - MEDIA_PLAYER_ACTIVITY_PATH_LIST_SIZE_MAX / 2)
+                .coerceIn(0, paths.size - MEDIA_PLAYER_ACTIVITY_PATH_LIST_SIZE_MAX)
+            val end = start + MEDIA_PLAYER_ACTIVITY_PATH_LIST_SIZE_MAX
+            MediaPlayerActivity.putExtras(
+                intent, paths.subList(start, end), isVideo.subList(start, end).toBooleanArray(),
+                position - start
+            )
+        } else {
+            MediaPlayerActivity.putExtras(intent, paths, isVideo.toBooleanArray(), position)
+        }
     }
 
     override fun cutFile(file: FileItem) {
@@ -1625,6 +1663,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
         private const val IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX = 1000
+
+        private const val MEDIA_PLAYER_ACTIVITY_PATH_LIST_SIZE_MAX = 1000
     }
 
     private class RequestAllFilesAccessContract : ActivityResultContract<Unit, Boolean>() {

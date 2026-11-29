@@ -703,6 +703,15 @@
     <string name="image_viewer_title">Image viewer</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="image_viewer_delete_message_format" translatable="false">@string/file_delete_message_file_format</string>
+    <string name="media_player_title">Media player</string>
+    <string name="media_player_error">Cannot play this file</string>
+    <string name="media_player_play">Play</string>
+    <string name="media_player_pause">Pause</string>
+    <string name="media_player_previous">Previous</string>
+    <string name="media_player_next">Next</string>
+    <string name="media_player_stop">Stop</string>
+    <string name="notification_channel_media_player_name">Media playback</string>
+    <string name="notification_channel_media_player_description">Shows playback controls while audio is playing in the background</string>
     <string name="save_as_title">Save as</string>
     <string name="save_as_error">Error while saving file</string>
     <string name="save_as_success_format">“%1$s” has been saved to “%2$s”</string>

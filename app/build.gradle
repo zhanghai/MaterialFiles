@@ -41,6 +41,12 @@ android {
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
         resValue 'string', 'file_provider_authority', applicationId + '.file_provider'
+        ndk {
+            // libvlc ships its native libraries for every ABI and they are large, so only build and
+            // package the ABIs that are actually used. Add 'x86' and/or 'x86_64' back when building
+            // for an emulator.
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=none'
@@ -218,6 +224,9 @@ dependencies {
     }
     // Also a dependency of jCIFS-NG.
     implementation 'org.slf4j:slf4j-android:1.7.36'
+    // VLC for media playback. The AAR contains the native libraries for all ABIs, which is why they
+    // are restricted above; its size still grows the APK considerably.
+    implementation 'org.videolan.android:libvlc-all:3.6.2'
 
 //#ifdef NONFREE
     implementation platform('com.google.firebase:firebase-bom:34.19.0')
