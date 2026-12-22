@@ -77,6 +77,13 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+    <string name="pref_key_terminal_app">key_terminal_app</string>
+    <string name="pref_default_value_terminal_app">0</string>
+    <string-array name="pref_entry_values_terminal_app">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
     <string name="pref_key_show_pdf_thumbnail_pre_28">key_show_pdf_thumbnail_pre_28</string>
     <bool name="pref_default_value_show_pdf_thumbnail_pre_28">false</bool>
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>
