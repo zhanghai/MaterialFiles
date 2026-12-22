@@ -790,10 +790,18 @@
         <item>View contents</item>
         <item>Ask what to do</item>
     </string-array>
+      <string name="settings_terminal_app_title">Terminal app</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>Auto-detect</item>
+        <item>Termux</item>
+        <item>Android Terminal Emulator</item>
+    </string-array>
+    <string name="terminal_termux_not_installed">Termux is not installed</string>
+    <string name="terminal_termux_permission_denied">Termux run command permission denied</string>
+    <string name="terminal_termux_error">Failed to start Termux. Ensure allow-external-apps = true is set in ~/.termux/termux.properties</string>
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
-
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>
     <string name="about_github_title">View on GitHub</string>
@@ -803,7 +811,6 @@
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Follow on GitHub</string>
     <string name="about_author_twitter_title">Follow on Twitter</string>
-
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
 </resources>
