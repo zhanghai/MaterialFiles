@@ -21,6 +21,7 @@ import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.PrimaryStorageVolume
 import me.zhanghai.android.files.storage.Storage
+import me.zhanghai.android.files.terminal.TerminalApp
 import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
 import java.io.File
@@ -170,6 +171,13 @@ object Settings {
             R.string.pref_default_value_open_apk_default_action,
             OpenApkDefaultAction::class.java
         )
+
+    val TERMINAL_APP: SettingLiveData<TerminalApp> =
+        EnumSettingLiveData(
+            R.string.pref_key_terminal_app,
+            R.string.pref_default_value_terminal_app,
+            TerminalApp::class.java
+        )        
 
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,
