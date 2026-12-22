@@ -84,6 +84,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.terminal.TerminalApp
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
@@ -161,6 +162,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         RequestPermissionInSettingsContract(android.Manifest.permission.POST_NOTIFICATIONS),
         this::onRequestNotificationPermissionInSettingsResult
     )
+
+    private var pendingTermuxPath: String? = null
+
+    private val requestTermuxPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            val path = pendingTermuxPath
+            pendingTermuxPath = null
+            if (isGranted && path != null) {
+                launchTermuxWithFallback(path)
+            } else if (!isGranted) {
+                showToast(R.string.terminal_termux_permission_denied)
+            }
+        
+        }
 
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
@@ -757,10 +772,44 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun openInTerminal() {
         val path = currentPath
-        if (path.isLinuxPath) {
-            Terminal.open(path.toFile().path, requireContext())
+        if (!path.isLinuxPath) {
+            return
+        }
+        val pathString = path.toFile().path
+        when (Settings.TERMINAL_APP.valueCompat) {
+            TerminalApp.AUTO -> {
+                if (Terminal.isTermuxInstalled()) {
+                    openTermuxWithPermissionCheck(pathString)
+                } else {
+                    Terminal.openLegacy(pathString, requireContext())
+                }
+            }
+            TerminalApp.TERMUX -> {
+                if (Terminal.isTermuxInstalled()) {
+                    openTermuxWithPermissionCheck(pathString)
+                } else {
+                    showToast(R.string.terminal_termux_not_installed)
+                }
+            }
+            TerminalApp.LEGACY -> {
+                Terminal.openLegacy(pathString, requireContext())
+            }
+        }
+    }
+
+    private fun openTermuxWithPermissionCheck(path: String) {
+        val context = requireContext()
+        if (Terminal.hasTermuxPermission(context)) {
+            launchTermuxWithFallback(path)
         } else {
-            // TODO
+            pendingTermuxPath = path
+            requestTermuxPermissionLauncher.launch(Terminal.PERMISSION_TERMUX_RUN_COMMAND)
+        }
+    }
+
+    private fun launchTermuxWithFallback(path: String) {
+        if (!Terminal.openTermux(path, requireContext())) {
+            showToast(R.string.terminal_termux_error)
         }
     }
 
