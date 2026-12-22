@@ -95,6 +95,14 @@
             android:entries="@array/settings_open_apk_default_action_entries"
             android:entryValues="@array/pref_entry_values_open_apk_default_action"
             app:useSimpleSummaryProvider="true" />
+              
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_terminal_app"
+            android:title="@string/settings_terminal_app_title"
+            android:defaultValue="@string/pref_default_value_terminal_app"
+            android:entries="@array/settings_terminal_app_entries"
+            android:entryValues="@array/pref_entry_values_terminal_app"
+            app:useSimpleSummaryProvider="true" /> 
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_show_pdf_thumbnail_pre_28"
