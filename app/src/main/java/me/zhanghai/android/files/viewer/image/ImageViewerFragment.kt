@@ -27,6 +27,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -162,7 +163,11 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     override fun delete(path: Path) {
         try {
-            path.delete()
+            if (RecycleBin.shouldRecycle(path)) {
+                RecycleBin.moveToRecycleBin(path)
+            } else {
+                path.delete()
+            }
         } catch (e: IOException) {
             e.printStackTrace()
             showToast(e.toString())

@@ -15,6 +15,8 @@ import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
+import me.zhanghai.android.files.recyclebin.RecycleBin
+import me.zhanghai.android.files.recyclebin.RecycleBinLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
 import me.zhanghai.android.files.storage.SftpServerAuthenticator
@@ -39,7 +41,8 @@ val appInitializers = listOf(
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,
-    ::createNotificationChannels
+    ::createNotificationChannels,
+    ::purgeExpiredRecycleBinItems
 )
 
 private fun initializeFirebase() {
@@ -80,6 +83,9 @@ private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+    Settings.RECYCLE_BIN_ENABLED.value
+    Settings.RECYCLE_BIN_RETENTION_DAYS.value
+    RecycleBinLiveData.value
 }
 
 private fun initializeCustomTheme() {
@@ -100,4 +106,8 @@ private fun createNotificationChannels() {
             ).map { it.create(application) }
         )
     }
+}
+
+private fun purgeExpiredRecycleBinItems() {
+    RecycleBin.purgeExpiredAsync()
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_select_all"
+        android:title="@string/recycle_bin_select_all_action"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_empty_recycle_bin"
+        android:title="@string/recycle_bin_empty_action"
+        app:showAsAction="never" />
+</menu>

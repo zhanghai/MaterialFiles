@@ -28,7 +28,7 @@ android {
     buildToolsVersion = '37.0.0'
     compileSdk = 37
     compileSdkMinor = 2
-    ndkVersion '30.0.16248370'
+    ndkVersion '28.2.13676358'
     defaultConfig {
         applicationId 'me.zhanghai.android.files'
         minSdk 23

@@ -696,6 +696,7 @@
     <string name="navigation_edit_bookmark_directory_name">Name</string>
     <string name="navigation_edit_bookmark_directory_path">Path</string>
     <string name="navigation_ftp_server" translatable="false">@string/ftp_server_title</string>
+    <string name="navigation_recycle_bin" translatable="false">@string/recycle_bin_title</string>
     <string name="navigation_settings" translatable="false">@string/settings_title</string>
     <string name="navigation_about" translatable="false">@string/about_title</string>
 
@@ -793,6 +794,73 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
+    <string name="settings_recycle_bin_enabled_title">Recycle bin</string>
+    <string name="settings_recycle_bin_enabled_summary">Move deleted local files to recycle bin instead of deleting permanently</string>
+    <string name="settings_recycle_bin_retention_days_title">Auto-delete after</string>
+    <string-array name="settings_recycle_bin_retention_days_entries">
+        <item>7 days</item>
+        <item>10 days</item>
+        <item>15 days</item>
+        <item>30 days</item>
+        <item>60 days</item>
+        <item>90 days</item>
+        <item>Never</item>
+    </string-array>
+
+    <string name="file_delete_recycle_bin_message_directory_format">Move folder \"%1$s\" to recycle bin?</string>
+    <string name="file_delete_recycle_bin_message_file_format">Move \"%1$s\" to recycle bin?</string>
+    <plurals name="file_delete_recycle_bin_message_multiple_directories_format">
+        <item quantity="one">Move %1$,d folder to recycle bin?</item>
+        <item quantity="other">Move %1$,d folders to recycle bin?</item>
+    </plurals>
+    <plurals name="file_delete_recycle_bin_message_multiple_files_format">
+        <item quantity="one">Move %1$,d file to recycle bin?</item>
+        <item quantity="other">Move %1$,d files to recycle bin?</item>
+    </plurals>
+    <plurals name="file_delete_recycle_bin_message_multiple_mixed_format">
+        <item quantity="one">Move %1$,d item to recycle bin?</item>
+        <item quantity="other">Move %1$,d items to recycle bin?</item>
+    </plurals>
+    <string name="image_viewer_delete_recycle_bin_message_format">Move \"%1$s\" to recycle bin?</string>
+
+    <string name="recycle_bin_title">Recycle bin</string>
+    <string name="recycle_bin_empty">Recycle bin is empty</string>
+    <string name="recycle_bin_empty_action">Empty recycle bin</string>
+    <string name="recycle_bin_empty_confirm_message">Permanently delete all items in the recycle bin?</string>
+    <string name="recycle_bin_restore_action">Restore</string>
+    <string name="recycle_bin_delete_permanently_action">Delete permanently</string>
+    <string name="recycle_bin_delete_permanently_confirm_message_format">Permanently delete \"%1$s\"?</string>
+    <string name="recycle_bin_restored_message_format">Restored \"%1$s\"</string>
+    <string name="recycle_bin_restore_error_format">Failed to restore \"%1$s\": %2$s</string>
+    <string name="recycle_bin_delete_error_format">Failed to delete \"%1$s\": %2$s</string>
+    <string name="recycle_bin_emptied_message">Recycle bin emptied</string>
+    <plurals name="recycle_bin_expires_in_days_format">
+        <item quantity="one">%1$,d day left</item>
+        <item quantity="other">%1$,d days left</item>
+    </plurals>
+    <string name="recycle_bin_expires_today">Expires today</string>
+    <string name="recycle_bin_never_expires">Never expires</string>
+    <string name="recycle_bin_subtitle_format">%1$s • %2$s • %3$s</string>
+    <string name="recycle_bin_item_actions_title">%1$s</string>
+    <string name="recycle_bin_item_details_format">Original location: %1$s\nSize: %2$s\nStatus: %3$s</string>
+    <string name="recycle_bin_select_all_action">Select all</string>
+    <string name="recycle_bin_restore_confirm_message_format">Restore \"%1$s\" to %2$s?</string>
+    <plurals name="recycle_bin_restore_multiple_confirm_message_format">
+        <item quantity="one">Restore %1$,d item?</item>
+        <item quantity="other">Restore %1$,d items?</item>
+    </plurals>
+    <plurals name="recycle_bin_restored_multiple_message_format">
+        <item quantity="one">Restored %1$,d item</item>
+        <item quantity="other">Restored %1$,d items</item>
+    </plurals>
+    <plurals name="recycle_bin_delete_permanently_multiple_confirm_message_format">
+        <item quantity="one">Permanently delete %1$,d item?</item>
+        <item quantity="other">Permanently delete %1$,d items?</item>
+    </plurals>
+    <plurals name="recycle_bin_deleted_multiple_message_format">
+        <item quantity="one">Permanently deleted %1$,d item</item>
+        <item quantity="other">Permanently deleted %1$,d items</item>
+    </plurals>
 
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>

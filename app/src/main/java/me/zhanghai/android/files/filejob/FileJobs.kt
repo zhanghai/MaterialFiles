@@ -86,6 +86,7 @@ import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
@@ -943,13 +944,74 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
 class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
-        val transferInfo = TransferInfo(scanInfo, null)
+        val (recyclePaths, permanentPaths) = paths.partition { RecycleBin.shouldRecycle(it) }
         val actionAllInfo = ActionAllInfo()
-        for (path in paths) {
-            deleteRecursively(path, transferInfo, actionAllInfo)
+        for (path in recyclePaths) {
+            moveToRecycleBin(path, actionAllInfo)
             throwIfInterrupted()
         }
+        if (permanentPaths.isNotEmpty()) {
+            val scanInfo = scan(
+                permanentPaths, R.plurals.file_job_delete_scan_notification_title_format
+            )
+            val transferInfo = TransferInfo(scanInfo, null)
+            for (path in permanentPaths) {
+                deleteRecursively(path, transferInfo, actionAllInfo)
+                throwIfInterrupted()
+            }
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun moveToRecycleBin(path: Path, actionAllInfo: ActionAllInfo) {
+        var retry: Boolean
+        do {
+            retry = false
+            try {
+                RecycleBin.moveToRecycleBin(path)
+            } catch (e: InterruptedIOException) {
+                throw e
+            } catch (e: IOException) {
+                e.printStackTrace()
+                if (actionAllInfo.skipDeleteError) {
+                    return
+                }
+                if (e is UserActionRequiredException) {
+                    val result = showUserAction(e)
+                    if (result) {
+                        retry = true
+                        continue
+                    }
+                }
+                val result = showErrorDialog(
+                    getString(R.string.file_job_delete_error_title),
+                    getString(
+                        R.string.file_job_delete_error_message_format, getFileName(path),
+                        e.toString()
+                    ),
+                    getReadOnlyFileStore(path, e),
+                    true,
+                    getString(R.string.retry),
+                    getString(R.string.skip),
+                    getString(android.R.string.cancel)
+                )
+                when (result.action) {
+                    FileJobErrorAction.POSITIVE -> {
+                        retry = true
+                        continue
+                    }
+                    FileJobErrorAction.NEGATIVE -> {
+                        if (result.isAll) {
+                            actionAllInfo.skipDeleteError = true
+                        }
+                        return
+                    }
+                    FileJobErrorAction.CANCELED -> return
+                    FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
+                    else -> throw AssertionError(result.action)
+                }
+            }
+        } while (retry)
     }
 
     @Throws(IOException::class)

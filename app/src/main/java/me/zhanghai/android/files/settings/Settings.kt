@@ -181,4 +181,16 @@ object Settings {
             R.string.pref_key_read_remote_files_for_thumbnail,
             R.bool.pref_default_value_read_remote_files_for_thumbnail
         )
+
+    val RECYCLE_BIN_ENABLED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_recycle_bin_enabled,
+            R.bool.pref_default_value_recycle_bin_enabled
+        )
+
+    val RECYCLE_BIN_RETENTION_DAYS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_recycle_bin_retention_days,
+            R.string.pref_default_value_recycle_bin_retention_days
+        )
 }
