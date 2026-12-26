@@ -1544,6 +1544,33 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
 
 @Throws(IOException::class)
 private fun FileJob.rename(path: Path, newPath: Path) {
+    val fileName = path.fileName?.toString()
+    val newFileName = newPath.fileName?.toString()
+    if (fileName != null && newFileName != null && fileName != newFileName &&
+        fileName.equals(newFileName, ignoreCase = true)
+    ) {
+        // On case-insensitive file systems (e.g. shared storage) and providers, the target
+        // of a case-only rename is the same file as the source, so a direct move is either
+        // a no-op or fails with FileAlreadyExistsException. Rename via a temporary name.
+        var suffix = 0
+        var temporaryPath: Path
+        do {
+            temporaryPath = path.resolveSibling(".materialfiles-rename-$suffix")
+            ++suffix
+        } while (temporaryPath.exists(LinkOption.NOFOLLOW_LINKS))
+        rename(path, temporaryPath)
+        try {
+            rename(temporaryPath, newPath)
+        } catch (e: IOException) {
+            try {
+                moveAtomically(temporaryPath, path)
+            } catch (e2: IOException) {
+                e.addSuppressed(e2)
+            }
+            throw e
+        }
+        return
+    }
     var retry: Boolean
     do {
         retry = false
