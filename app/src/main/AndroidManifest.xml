@@ -249,6 +249,12 @@
         </activity>
 
         <activity
+            android:name="me.zhanghai.android.files.recyclebin.RecycleBinActivity"
+            android:label="@string/recycle_bin_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
             android:name="me.zhanghai.android.files.settings.SettingsActivity"
             android:exported="true"
             android:label="@string/settings_title"
